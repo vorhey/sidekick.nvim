@@ -126,6 +126,7 @@ function M.setup()
     zellij = "sidekick.cli.session.zellij",
     wezterm = "sidekick.cli.session.wezterm",
     herdr = "sidekick.cli.session.herdr",
+    mause = "sidekick.cli.session.mause",
   }
   for name, mod in pairs(session_backends) do
     if vim.fn.executable(name) == 1 then

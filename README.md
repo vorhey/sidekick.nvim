@@ -20,7 +20,7 @@ without leaving your editor.
   - 📦 **Pre-configured for Popular Tools**: Out-of-the-box support for Claude, Gemini, Grok, Codex, Copilot CLI, and more.
   - ✨ **Context-Aware Prompts**: Automatically include file content, cursor position, and diagnostics in your prompts.
   - 📝 **Prompt Library**: A library of pre-defined prompts for common tasks like explaining code, fixing issues, or writing tests.
-  - 🔄 **Session Persistence**: Keep your CLI sessions alive with `tmux`, `zellij`, `wezterm` and `herdr` integration.
+  - 🔄 **Session Persistence**: Keep your CLI sessions alive with `tmux`, `zellij`, `wezterm`, `herdr` and `mause` integration.
   - 📂 **Automatic File Watching**: Automatically reloads files in Neovim when they are modified by AI tools.
 
 - **🔌 Extensible and Customizable**
@@ -317,12 +317,13 @@ local defaults = {
     },
 
     ---@class sidekick.cli.Mux
-    ---@field backend? "tmux"|"zellij"|"wezterm"|"herdr"|fun():string Multiplexer backend to persist CLI sessions
+    ---@field backend? "tmux"|"zellij"|"wezterm"|"herdr"|"mause"|fun():string Multiplexer backend to persist CLI sessions
     mux = {
-      -- herdr or zellij when running inside it, otherwise tmux,
+      -- herdr, zellij or mause when running inside it, otherwise tmux,
       -- or wezterm when tmux is not installed
       backend = vim.env.HERDR_PANE_ID and "herdr"
         or vim.env.ZELLIJ and "zellij"
+        or (vim.env.MAUSE_PANE_ID and not vim.env.TMUX) and "mause"
         or vim.fn.executable("tmux") == 1 and "tmux"
         or vim.fn.executable("wezterm") == 1 and "wezterm"
         or "tmux",
@@ -331,7 +332,7 @@ local defaults = {
       -- window: when run inside a terminal multiplexer, new sessions will be created in a new tab
       -- split: when run inside a terminal multiplexer, new sessions will be created in a new split
       -- NOTE: zellij supports `terminal` and `window` (tabs require Zellij 0.45.1+)
-      -- NOTE: wezterm and herdr never run embedded, so `terminal` behaves like `split`
+      -- NOTE: wezterm, herdr and mause never run embedded, so `terminal` behaves like `split`
       create = "terminal", ---@type "terminal"|"window"|"split"
       split = {
         vertical = true, -- vertical or horizontal split
@@ -943,17 +944,19 @@ opts = {
   cli = {
     mux = {
       enabled = true,
-      backend = "tmux", -- or "zellij", "wezterm", "herdr"
+      backend = "tmux", -- or "zellij", "wezterm", "herdr", "mause"
     },
   },
 }
 ```
 
-`wezterm` and `herdr` always run their sessions in a pane of the multiplexer
+`wezterm`, `herdr` and `mause` always run their sessions in a pane of the multiplexer
 itself, so `mux.create = "terminal"` behaves like `"split"` for those backends.
 With `herdr`, sessions are created with `herdr pane split` (or `herdr tab create`
 when `mux.create = "window"`), and every herdr pane running a known AI CLI is
 picked up by `:Sidekick cli`, even when it was started outside of Neovim.
+With `mause`, sessions are created with `mause ctl new-tab` (mause has tabs,
+not splits), and every mause tab running a known AI CLI is picked up the same way.
 
 ### Do I need a GitHub Copilot subscription?
 
